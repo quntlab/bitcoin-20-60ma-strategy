@@ -1,0 +1,1 @@
+# bitcoin-20-60ma-strategy
