@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TSW.DEV | Builder &amp; Quantitative Developer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            obsidian: '#06080D',
+            surface: '#0C1018',
+            accent: {
+              blue: '#38BDF8',
+              emerald: '#10B981',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #06080D;
+      color: #F1F5F9;
+      overflow-x: hidden;
+    }
+
+    /* Subtle grid background inspired by relia.ai */
+    .bg-grid {
+      background-size: 48px 48px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+
+    /* Glassmorphism card styling */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .glass-card:hover {
+      background: rgba(15, 23, 42, 0.72);
+      border-color: rgba(56, 189, 248, 0.38);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -15px rgba(56, 189, 248, 0.14);
+    }
+
+    /* Subtle ambient pulse animation */
+    @keyframes ambientPulse {
+      0%, 100% { opacity: 0.38; transform: scale(1); }
+      50% { opacity: 0.62; transform: scale(1.05); }
+    }
+    .ambient-glow {
+      animation: ambientPulse 10s ease-in-out infinite;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #06080D;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E293B;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Ambient Background Layers -->
+  <div class="fixed inset-0 bg-grid pointer-events-none z-0"></div>
+  <div class="fixed top-[-20%] left-1/2 -translate-x-1/2 w-[820px] h-[520px] rounded-full bg-sky-500/10 blur-[120px] pointer-events-none ambient-glow z-0"></div>
+  <div class="fixed bottom-[-15%] right-[-10%] w-[620px] h-[420px] rounded-full bg-emerald-500/10 blur-[120px] pointer-events-none ambient-glow z-0"></div>
+
+  <!-- 1. Sticky Navbar -->
+  <header class="sticky top-0 z-40 w-full border-b border-white/[0.06] bg-[#06080D]/80 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Brand Mark -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <span id="nav-brand-badge" class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-emerald-400 flex items-center justify-center text-slate-950 font-bold text-sm tracking-tighter shadow-lg shadow-sky-500/20">
+          T
+        </span>
+        <span id="nav-brand-name" class="font-semibold tracking-tight text-slate-100 group-hover:text-white transition-colors">
+          TSW.DEV<span class="text-sky-400">.</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
+        <a href="#projects" data-i18n="navProjects" class="hover:text-white transition-colors">精選作品</a>
+        <a href="#stack" data-i18n="navStack" class="hover:text-white transition-colors">技術堆疊</a>
+        <a href="#about" data-i18n="navAbout" class="hover:text-white transition-colors">關於</a>
+      </nav>
+
+      <!-- Language Toggle & CTA Button -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center p-0.5 rounded-full bg-white/[0.06] border border-white/10 text-xs font-medium" role="group" aria-label="Language toggle">
+          <button id="lang-zh" type="button" class="px-2.5 py-1 rounded-full transition-all bg-white text-slate-950 shadow-sm">
+            繁中
+          </button>
+          <button id="lang-en" type="button" class="px-2.5 py-1 rounded-full transition-all text-slate-400 hover:text-white">
+            EN
+          </button>
+        </div>
+        <a href="#contact" data-i18n="navContact" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-slate-950 hover:bg-sky-100 transition-all shadow-sm active:scale-95">
+          聯絡
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+    <!-- 2. Hero Section -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-20 md:pt-32 md:pb-28 text-center">
+      <!-- Subtle Builder Status Pill -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-sky-500/20 bg-sky-500/10 text-sky-300 text-xs font-medium mb-8 backdrop-blur-sm">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span data-i18n="heroBadge">獨立開發者 · 量化工具與互動程式</span>
+      </div>
+
+      <!-- Headline -->
+      <h1 id="hero-headline" class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white max-w-4xl mx-auto leading-[1.15]">
+        打造
+        <span class="bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">
+          量化交易工具
+        </span>
+        、自動化與視覺實驗。
+      </h1>
+
+      <!-- Concise Builder Bio -->
+      <p id="hero-bio" class="mt-6 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed font-light">
+        你好，我是 <strong class="text-slate-200 font-medium">Your Name</strong>。專注於設計與開發量化回測引擎、自動化交易機器人、Python 數學視覺化腳本以及 C++ 演算法系統。
+      </p>
+
+      <!-- Hero Actions -->
+      <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#projects" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition-all shadow-lg shadow-sky-500/25 active:scale-95 flex items-center justify-center gap-2">
+          <span data-i18n="heroCtaPrimary">探索作品</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </a>
+        <a href="#contact" data-i18n="heroCtaSecondary" class="w-full sm:w-auto px-7 py-3.5 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/[0.08] text-white font-medium text-sm transition-all active:scale-95">
+          與我聯繫
+        </a>
+      </div>
+    </section>
+
+    <!-- 3. Interactive Project Showcase -->
+    <section id="projects" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-white/[0.06]">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div>
+          <span data-i18n="projectsEyebrow" class="text-xs font-mono uppercase tracking-widest text-sky-400">精選作品集</span>
+          <h2 data-i18n="projectsTitle" class="mt-2 text-3xl sm:text-4xl font-bold text-white tracking-tight">代表專案</h2>
+          <p data-i18n="projectsSubtitle" class="mt-2 text-slate-400 text-sm sm:text-base">點擊任意卡片以檢視架構重點、實作細節與程式碼片段。</p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap gap-2" id="filter-container">
+          <button data-filter="all" data-i18n="filterAll" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-white text-slate-950">
+            全部
+          </button>
+          <button data-filter="quant" data-i18n="filterQuant" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-white/[0.05] text-slate-300 border border-white/10 hover:bg-white/10">
+            量化與交易
+          </button>
+          <button data-filter="visuals" data-i18n="filterVisuals" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-white/[0.05] text-slate-300 border border-white/10 hover:bg-white/10">
+            數學與視覺化
+          </button>
+          <button data-filter="cpp" data-i18n="filterCpp" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-white/[0.05] text-slate-300 border border-white/10 hover:bg-white/10">
+            系統與演算法
+          </button>
+        </div>
+      </div>
+
+      <!-- Projects Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="projects-grid">
+        <!-- Cards injected dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- 4. Tech Stack Section -->
+    <section id="stack" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-white/[0.06]">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span data-i18n="stackEyebrow" class="text-xs font-mono uppercase tracking-widest text-emerald-400">開發工具</span>
+        <h2 data-i18n="stackTitle" class="mt-2 text-3xl sm:text-4xl font-bold text-white tracking-tight">核心技術堆疊</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <!-- Quantitative Python -->
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 font-mono font-bold text-sm">
+              Py
+            </div>
+            <h3 data-i18n="stackCat1" class="text-lg font-semibold text-white">量化與自動化</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full text-xs bg-white/[0.05] border border-white/10 text-slate-300">Python</span>
+            <span class="px-3 py-1 rounded-full text-xs bg-white/[0.05] border border-white/10 text-slate-300">pandas</span>
+            <span class="px-3 py-1 rounded-full text-xs bg-white/[0.05] border border-white/10 text-slate-300">numpy</span>
+            <span class="px-3 py-1 rounded-full text-xs bg-white/[0.05] border border-white/10 text-slate-300">ib_async</span>
+          </div>
+        </div>
+
+        <!-- Visualization -->
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 font-mono font-bold text-sm">
+              fx
+            </div>
+            <h3 data-i18n="stackCat2" class="text-lg font-semibold text-white">數據與視覺化</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full text-xs bg-white/[0.05] border border-white/10 text-slate-300">matplotlib</span>
+            <span class="px-3 py-1 rounded-full text-xs bg-white/[0.05] border border-white/10 text-slate-300">yfinance</span>
+            <span class="px-3 py-1 rounded-full text-xs bg-white/[0.05] border border-white/10 text-slate-300">Parametric Curves</span>
+            <span class="px-3 py-1 rounded-full text-xs bg-white/[0.05] border border-white/10 text-slate-300">Log Scaling</span>
+          </div>
+        </div>
+
+        <!-- C++ Systems -->
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-mono font-bold text-sm">
+              C++
+            </div>
+            <h3 data-i18n="stackCat3" class="text-lg font-semibold text-white">系統與演算法</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full text-xs bg-white/[0.05] border border-white/10 text-slate-300">C++</span>
+            <span class="px-3 py-1 rounded-full text-xs bg-white/[0.05] border border-white/10 text-slate-300">OOP Design</span>
+            <span class="px-3 py-1 rounded-full text-xs bg-white/[0.05] border border-white/10 text-slate-300">Search &amp; Sort</span>
+            <span class="px-3 py-1 rounded-full text-xs bg-white/[0.05] border border-white/10 text-slate-300">File I/O</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Concise About Section -->
+    <section id="about" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-white/[0.06] text-center">
+      <span data-i18n="aboutEyebrow" class="text-xs font-mono uppercase tracking-widest text-sky-400">關於</span>
+      <h2 data-i18n="aboutTitle" class="mt-2 text-3xl sm:text-4xl font-bold text-white tracking-tight">簡潔、可靠、數據驅動。</h2>
+      <p data-i18n="aboutDesc" class="mt-5 text-slate-400 leading-relaxed font-light text-base sm:text-lg max-w-2xl mx-auto">
+        我喜歡將清晰的想法轉化為真正能運作的軟體——無論是嚴謹地進行無前視偏誤的量化回測、打造自動化下單流程、繪製高對比數學曲線，或是撰寫高效的 C++ 演算法。
+      </p>
+    </section>
+  </main>
+
+  <!-- 6. Minimal Footer -->
+  <footer id="contact" class="relative z-10 border-t border-white/[0.06] bg-[#04060A]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="text-center sm:text-left">
+        <p id="footer-brand" class="font-semibold text-white tracking-tight">TSW.DEV<span class="text-sky-400">.</span></p>
+        <p id="footer-copyright" class="text-xs text-slate-500 mt-1">&copy; 2026 TSW.DEV. 極簡深色個人作品集。</p>
+      </div>
+
+      <div class="flex items-center gap-6 text-sm text-slate-400">
+        <a id="link-github" href="https://github.com/your-username" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+          GitHub
+        </a>
+        <a id="link-x" href="https://x.com/your-handle" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+          X (Twitter)
+        </a>
+        <a id="link-email" href="mailto:hello@example.com" class="hover:text-sky-400 transition-colors">
+          Email
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project Detail Modal -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm transition-opacity" aria-modal="true" role="dialog">
+    <div class="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto glass-card bg-[#0C1018]/95 border border-white/15 rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <!-- Close Button -->
+      <button id="close-modal" class="absolute top-5 right-5 p-2 rounded-full bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white transition-colors" aria-label="Close modal">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <!-- Modal Content Injected Dynamically -->
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 輕鬆替換個人品牌名稱與連結 (Easy-to-edit CONFIG)
+    // =========================================================================
+    const CONFIG = {
+      brandName: 'TSW.DEV',         // 導覽列與頁尾顯示的品牌/網站名稱
+      brandInitial: 'T',            // 左上角圓角徽章單字
+      displayName: 'Your Name',     // 自我介紹顯示的名稱
+      githubUrl: 'https://github.com/your-username',
+      xUrl: 'https://x.com/your-handle',
+      email: 'hello@example.com',
+      year: '2026'
+    };
+
+    // =========================================================================
+    // 2. 中英雙語文字字典 (Bilingual i18n Dictionary)
+    // =========================================================================
+    const i18n = {
+      zh: {
+        htmlLang: 'zh-Hant',
+        pageTitle: `${CONFIG.brandName} | 開發者與量化作品集`,
+        navProjects: '精選作品',
+        navStack: '技術堆疊',
+        navAbout: '關於',
+        navContact: '聯絡',
+        heroBadge: '獨立開發者 · 量化工具與互動程式',
+        heroHeadline: `打造 <span class="bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">量化交易工具</span>、自動化與視覺實驗。`,
+        heroBio: `你好，我是 <strong class="text-slate-200 font-medium">${CONFIG.displayName}</strong>。專注於設計與開發量化回測引擎、自動化交易機器人、Python 數學視覺化腳本以及 C++ 演算法系統。`,
+        heroCtaPrimary: '探索作品',
+        heroCtaSecondary: '與我聯繫',
+        projectsEyebrow: '精選作品集',
+        projectsTitle: '代表專案',
+        projectsSubtitle: '點擊任意卡片以檢視架構重點、實作細節與程式碼片段。',
+        filterAll: '全部',
+        filterQuant: '量化與交易',
+        filterVisuals: '數學與視覺化',
+        filterCpp: '系統與演算法',
+        stackEyebrow: '開發工具',
+        stackTitle: '核心技術堆疊',
+        stackCat1: '量化與自動化',
+        stackCat2: '數據與視覺化',
+        stackCat3: '系統與演算法',
+        aboutEyebrow: '關於',
+        aboutTitle: '簡潔、可靠、數據驅動。',
+        aboutDesc: '我喜歡將清晰的想法轉化為真正能運作的軟體——無論是嚴謹地進行無前視偏誤的量化回測、打造自動化下單流程、繪製高對比數學曲線，或是撰寫高效的 C++ 演算法。',
+        footerCopyright: `© ${CONFIG.year} ${CONFIG.brandName}. 極簡深色個人作品集。`,
+        modalHighlights: '核心亮點',
+        modalSnippet: '實作片段',
+        modalStack: '使用技術'
+      },
+      en: {
+        htmlLang: 'en',
+        pageTitle: `${CONFIG.brandName} | Builder & Quantitative Developer`,
+        navProjects: 'Projects',
+        navStack: 'Stack',
+        navAbout: 'About',
+        navContact: 'Contact',
+        heroBadge: 'Builder · Quantitative Tools & Interactive Code',
+        heroHeadline: `Building <span class="bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">quantitative tools</span>, automation &amp; visual experiments.`,
+        heroBio: `Hi, I'm <strong class="text-slate-200 font-medium">${CONFIG.displayName}</strong>. I design and build quantitative backtesting engines, automated trading bots, Python visual scripts, and C++ algorithmic systems.`,
+        heroCtaPrimary: 'Explore Projects',
+        heroCtaSecondary: 'Get in Touch',
+        projectsEyebrow: 'Selected Works',
+        projectsTitle: 'Featured Projects',
+        projectsSubtitle: 'Click any card to inspect architecture, implementation highlights, and code snippets.',
+        filterAll: 'All',
+        filterQuant: 'Quant & Trading',
+        filterVisuals: 'Math & Viz',
+        filterCpp: 'Systems',
+        stackEyebrow: 'Toolkit',
+        stackTitle: 'Core Technologies',
+        stackCat1: 'Quant & Automation',
+        stackCat2: 'Data & Visuals',
+        stackCat3: 'Algorithms & Systems',
+        aboutEyebrow: 'About',
+        aboutTitle: 'Simple, reliable, data-driven.',
+        aboutDesc: 'I enjoy turning clean ideas into working software—whether it is rigorously backtesting systematic trading strategies without lookahead bias, automating execution pipelines, rendering glowing mathematical plots, or writing crisp C++ algorithms.',
+        footerCopyright: `© ${CONFIG.year} ${CONFIG.brandName}. Minimal dark portfolio.`,
+        modalHighlights: 'Key Highlights',
+        modalSnippet: 'Implementation Snippet',
+        modalStack: 'Tech Stack'
+      }
+    };
+
+    // =========================================================================
+    // 3. 專案資料 (Bilingual Project Data)
+    // =========================================================================
+    const projects = [
+      {
+        id: 'btc-sma-backtest',
+        category: 'quant',
+        badgeColor: 'text-sky-400 bg-sky-500/10 border-sky-500/20',
+        tags: ['Python', 'pandas', 'numpy', 'matplotlib'],
+        zh: {
+          categoryLabel: '量化與交易',
+          title: 'Bitcoin SMA 20/60 回測引擎',
+          subtitle: '系統化策略回測與手續費模型',
+          summary: '針對 BTC-USD 歷史數據的雙均線交叉策略（SMA 20/60）回測引擎，與 Buy & Hold 進行績效比較，並納入 0.1% 手續費/滑價與嚴格的無前視偏誤控制。',
+          highlights: [
+            '透過 .shift(1) 延遲一日執行訊號，嚴格杜絕前視偏誤（Lookahead Bias）。',
+            '在每次部位轉換時計入單邊 0.1% 的交易手續費與滑價成本。',
+            '自動繪製淨值曲線並與買入持有（Buy & Hold）基準進行量化比較。'
+          ]
+        },
+        en: {
+          categoryLabel: 'Quant & Trading',
+          title: 'Bitcoin SMA 20/60 Backtest Engine',
+          subtitle: 'Systematic Strategy Backtesting & Fee Modeling',
+          summary: 'A historical backtesting engine for BTC-USD comparing a dual moving average crossover strategy (SMA 20/60) against Buy & Hold, featuring realistic 0.1% fees/slippage and strict lookahead-bias prevention.',
+          highlights: [
+            'Enforces .shift(1) on trading signals to strictly eliminate lookahead bias.',
+            'Models 0.1% per-side trading fees and slippage on every position transition.',
+            'Generates comparative equity curves and performance metrics vs. Buy & Hold.'
+          ]
+        },
+        codeSnippet: `df['SMA20'] = df['Close'].rolling(window=20).mean()
+df['SMA60'] = df['Close'].rolling(window=60).mean()
+df['Signal'] = (df['SMA20'] > df['SMA60']).astype(int)
+
+# Shift signal by 1 bar to prevent lookahead bias
+df['Position'] = df['Signal'].shift(1).fillna(0)
+trades = df['Position'].diff().abs().fillna(0)
+df['Strategy_Ret'] = df['Position'] * df['Daily_Ret'] - trades * 0.001`
+      },
+      {
+        id: 'ibkr-spy-bot',
+        category: 'quant',
+        badgeColor: 'text-sky-400 bg-sky-500/10 border-sky-500/20',
+        tags: ['Python', 'ib_async', 'IBKR API', 'Automation'],
+        zh: {
+          categoryLabel: '量化與交易',
+          title: 'IBKR SPY 自動化交易機器人',
+          subtitle: 'SMA 20/60 連續即時執行',
+          summary: '以 Python 與 ib_async 打造的非同步自動化交易機器人，連線 Interactive Brokers 即時監控 SPY 市場數據並自動執行 SMA 20/60 交叉訊號下單。',
+          highlights: [
+            '採用 ib_async 進行事件驅動的連線管理與即時行情串流。',
+            '持續計算 SMA 20 與 SMA 60 指標，自動觸發進出場市價委託。',
+            '內建部位同步機制與下單前防呆檢查，確保交易狀態一致。'
+          ]
+        },
+        en: {
+          categoryLabel: 'Quant & Trading',
+          title: 'IBKR SPY Automated Trading Bot',
+          subtitle: 'Continuous SMA 20/60 Live Execution',
+          summary: 'An asynchronous automated trading bot built with Python and ib_async that connects to Interactive Brokers to continuously monitor SPY market data and execute SMA 20/60 crossover signals.',
+          highlights: [
+            'Uses ib_async for clean, event-driven connection management and market data streaming.',
+            'Continuously computes SMA 20 and SMA 60 indicators to trigger systematic entry and exit orders.',
+            'Includes position synchronization and safeguard checks prior to submitting orders.'
+          ]
+        },
+        codeSnippet: `from ib_async import IB, Stock, MarketOrder
+
+async def evaluate_signal(ib: IB, contract: Stock, sma20: float, sma60: float):
+    # Execute automated order based on SMA 20/60 crossover
+    if sma20 > sma60 and current_position == 0:
+        order = MarketOrder('BUY', target_qty)
+        ib.placeOrder(contract, order)
+    elif sma20 < sma60 and current_position > 0:
+        order = MarketOrder('SELL', current_position)
+        ib.placeOrder(contract, order)`
+      },
+      {
+        id: 'math-curves-visuals',
+        category: 'visuals',
+        badgeColor: 'text-purple-400 bg-purple-500/10 border-purple-500/20',
+        tags: ['Python', 'numpy', 'matplotlib', 'Math Art'],
+        zh: {
+          categoryLabel: '數學與視覺化',
+          title: '數學曲線與成長視覺化',
+          subtitle: '參數藝術與對數尺度曲線擬合',
+          summary: '使用 numpy 與 matplotlib 在高對比深色畫布上繪製霓虹發光參數心形曲線，以及呈現指數型長期資產成長的對數尺度模型。',
+          highlights: [
+            '多層次線寬與透明度疊加渲染，打造柔和的深色霓虹發光效果。',
+            '鎖定等比例座標軸（Equal Aspect Ratio），確保幾何圖形不失真。',
+            '運用對數座標尺度（Log Scale）與曲線擬合直觀呈現長期複利成長。'
+          ]
+        },
+        en: {
+          categoryLabel: 'Math & Viz',
+          title: 'Mathematical Curves & Growth Visualization',
+          subtitle: 'Parametric Art & Log-Scale Curve Modeling',
+          summary: 'A collection of Python visualization experiments rendering glowing parametric heart curves and logarithmic growth trend models on high-contrast dark canvases using numpy and matplotlib.',
+          highlights: [
+            'Layered multi-pass line rendering with varying widths and alpha transparency for a smooth neon glow effect.',
+            'Equal aspect ratio locking to preserve exact parametric geometry across displays.',
+            'Log-scale curve fitting plots to visualize exponential long-term asset growth.'
+          ]
+        },
+        codeSnippet: `t = np.linspace(0, 2 * np.pi, 1000)
+x = 16 * np.sin(t)**3
+y = 13*np.cos(t) - 5*np.cos(2*t) - 2*np.cos(3*t) - np.cos(4*t)
+
+# Multi-layer glow rendering on dark canvas
+for lw, alpha in [(12, 0.12), (6, 0.35), (2, 1.0)]:
+    ax.plot(x, y, color='#ff4d8d', linewidth=lw, alpha=alpha)`
+      },
+      {
+        id: 'cpp-algorithms',
+        category: 'cpp',
+        badgeColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+        tags: ['C++', 'Data Structures', 'Optimization', 'OOP'],
+        zh: {
+          categoryLabel: '系統與演算法',
+          title: 'C++ 演算法與系統專案',
+          subtitle: '排序、搜尋、檔案 I/O 與物件導向設計',
+          summary: '一系列結構清晰的 C++ 實作專案，涵蓋經典搜尋與排序演算法、穩健的檔案讀寫資料流程、實用計算工具以及具備運算子多載的物件導向類別設計。',
+          highlights: [
+            '實作選擇排序（Selection Sort）與 O(log n) 二元搜尋（Binary Search），並支援檔案陣列讀取與報告輸出。',
+            '設計完整的 OOP 類別，包含建構子、拷貝建構子與多載運算子（+, -, ==）。',
+            '建立具備輸入驗證與格式化輸出的命令列實用工具。'
+          ]
+        },
+        en: {
+          categoryLabel: 'Systems',
+          title: 'C++ Algorithms & Systems Projects',
+          subtitle: 'Sorting, Searching, File I/O & OOP Systems',
+          summary: 'A suite of clean C++ implementations covering classic search and sort algorithms, robust file I/O data pipelines, utility calculators, and object-oriented class design with operator overloading.',
+          highlights: [
+            'Implemented Selection Sort and O(log n) Binary Search over file-backed integer arrays with summary reporting.',
+            'Built OOP classes featuring constructors, copy constructors, and overloaded operators (+, -, ==).',
+            'Created structured console utilities with input validation and formatted output pipelines.'
+          ]
+        },
+        codeSnippet: `int binarySearch(const int arr[], int size, int target) {
+    int left = 0, right = size - 1;
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        if (arr[mid] == target) return mid;
+        if (arr[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -1;
+}`
+      }
+    ];
+
+    // State
+    let currentLang = 'zh';
+    let currentFilter = 'all';
+    let activeModalProject = null;
+
+    // DOM Elements
+    const grid = document.getElementById('projects-grid');
+    const modal = document.getElementById('project-modal');
+    const modalContent = document.getElementById('modal-content');
+    const closeModalBtn = document.getElementById('close-modal');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const langZhBtn = document.getElementById('lang-zh');
+    const langEnBtn = document.getElementById('lang-en');
+
+    // Apply CONFIG brand & links
+    function initConfig() {
+      document.getElementById('nav-brand-badge').textContent = CONFIG.brandInitial;
+      document.getElementById('nav-brand-name').innerHTML = `${CONFIG.brandName}<span class="text-sky-400">.</span>`;
+      document.getElementById('footer-brand').innerHTML = `${CONFIG.brandName}<span class="text-sky-400">.</span>`;
+      document.getElementById('link-github').href = CONFIG.githubUrl;
+      document.getElementById('link-x').href = CONFIG.xUrl;
+      document.getElementById('link-email').href = `mailto:${CONFIG.email}`;
+    }
+
+    // Apply Language Translations
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+
+      document.documentElement.lang = t.htmlLang;
+      document.title = t.pageTitle;
+
+      // Update standard [data-i18n] text elements
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+
+      // Update HTML-formatted elements
+      document.getElementById('hero-headline').innerHTML = t.heroHeadline;
+      document.getElementById('hero-bio').innerHTML = t.heroBio;
+      document.getElementById('footer-copyright').textContent = t.footerCopyright;
+
+      // Update toggle button styles
+      if (lang === 'zh') {
+        langZhBtn.className = 'px-2.5 py-1 rounded-full transition-all bg-white text-slate-950 shadow-sm';
+        langEnBtn.className = 'px-2.5 py-1 rounded-full transition-all text-slate-400 hover:text-white';
+      } else {
+        langEnBtn.className = 'px-2.5 py-1 rounded-full transition-all bg-white text-slate-950 shadow-sm';
+        langZhBtn.className = 'px-2.5 py-1 rounded-full transition-all text-slate-400 hover:text-white';
+      }
+
+      // Re-render project grid and open modal (if open)
+      renderProjects(currentFilter);
+      if (activeModalProject && !modal.classList.contains('hidden')) {
+        renderModalContent(activeModalProject);
+      }
+    }
+
+    // Render Project Cards
+    function renderProjects(filter = 'all') {
+      currentFilter = filter;
+      grid.innerHTML = '';
+      const filtered = filter === 'all' ? projects : projects.filter(p => p.category === filter);
+      
+      filtered.forEach(p => {
+        const loc = p[currentLang];
+        const card = document.createElement('article');
+        card.className = 'glass-card rounded-2xl p-6 sm:p-7 flex flex-col h-full cursor-pointer group';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-medium border ${p.badgeColor}">
+              ${loc.categoryLabel}
+            </span>
+            <svg class="w-4 h-4 text-slate-500 group-hover:text-sky-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7V17"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-white group-hover:text-sky-300 transition-colors leading-snug">${loc.title}</h3>
+          <p class="text-xs font-mono text-slate-500 mt-1 mb-3">${loc.subtitle}</p>
+          <p class="text-sm text-slate-400 leading-relaxed flex-grow">${loc.summary}</p>
+          <div class="flex flex-wrap gap-1.5 mt-6 pt-4 border-t border-white/[0.06]">
+            ${p.tags.map(tag => `<span class="px-2.5 py-0.5 rounded-md text-[11px] bg-white/[0.04] text-slate-300 font-mono">${tag}</span>`).join('')}
+          </div>
+        `;
+        card.addEventListener('click', () => openModal(p));
+        grid.appendChild(card);
+      });
+    }
+
+    // Render Modal Content
+    function renderModalContent(p) {
+      const loc = p[currentLang];
+      const t = i18n[currentLang];
+      modalContent.innerHTML = `
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-medium border ${p.badgeColor} mb-4">${loc.categoryLabel}</span>
+        <h3 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">${loc.title}</h3>
+        <p class="text-sm font-mono text-slate-400 mt-1 mb-6">${loc.subtitle}</p>
+        
+        <p class="text-slate-300 leading-relaxed text-sm sm:text-base mb-6">${loc.summary}</p>
+        
+        <div class="mb-6">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-3">${t.modalHighlights}</h4>
+          <ul class="space-y-2.5">
+            ${loc.highlights.map(item => `
+              <li class="flex items-start gap-2.5 text-sm text-slate-300">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-400 mt-2 shrink-0"></span>
+                <span>${item}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+
+        <div class="mb-6">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">${t.modalSnippet}</h4>
+          <pre class="bg-[#06080D] border border-white/10 rounded-xl p-4 overflow-x-auto text-xs font-mono text-sky-300 leading-relaxed"><code>${escapeHtml(p.codeSnippet)}</code></pre>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">${t.modalStack}</h4>
+          <div class="flex flex-wrap gap-2">
+            ${p.tags.map(tag => `<span class="px-3 py-1 rounded-full text-xs bg-white/[0.06] border border-white/10 text-slate-200 font-mono">${tag}</span>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // Open Detail Modal
+    function openModal(p) {
+      activeModalProject = p;
+      renderModalContent(p);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      activeModalProject = null;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // Event Listeners
+    langZhBtn.addEventListener('click', () => applyLanguage('zh'));
+    langEnBtn.addEventListener('click', () => applyLanguage('en'));
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+    });
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => {
+          b.className = 'filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-white/[0.05] text-slate-300 border border-white/10 hover:bg-white/10';
+        });
+        btn.className = 'filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-white text-slate-950';
+        renderProjects(btn.dataset.filter);
+      });
+    });
+
+    // Initialize
+    initConfig();
+    applyLanguage('zh');
+  </script>
+</body>
+</html>
